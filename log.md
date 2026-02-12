@@ -26,3 +26,7 @@ Key findings:
 - **Layers 10–11 degrade**: higher direction norm but lower selectivity (46%, 36.6%). Later layers add noise.
 - **Random vs. nat gap is a softmax artifact**: Δlogit is actually higher for naturalistic contexts (+12.1 vs +10.5 at layer 9). The probability gap comes from stronger competing predictions in real text.
 - **Truly random filler improved rank**: uniform vocab sampling → rank 1 at layers 9–11 (was rank 3 with curated pool).
+
+### Multi-token geometry notebook
+
+Created `multi_token.ipynb`. Extracts copy directions for 100 different B tokens at layer 9. Key design change: A varies across contexts (different random A per context, sampled from a pool of ~500 word tokens). This washes out the A-specific component so the direction captures only "copy B." Includes intervention validation on all 100 tokens, cosine similarity with W_U and W_E columns, PCA on the 100 directions, pairwise similarity matrix, and subspace overlap between the copy PCA and W_U PCA.

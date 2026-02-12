@@ -19,6 +19,7 @@ See `summary.md` for a detailed briefing.
 
 - `residual_stream_copy.ipynb` — initial experiment: extract copy direction at the final layer, compare raw average vs. difference direction, test on random and naturalistic contexts
 - `layer_sweep.ipynb` — extract and intervene at every layer (0–11), find the best layer for steering
+- `multi_token.ipynb` — scale to 100 B tokens (with varying A), study geometry of copy directions vs. W_U/W_E, PCA, pairwise similarity
 
 ## Setup
 
