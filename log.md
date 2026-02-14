@@ -29,4 +29,22 @@ Key findings:
 
 ### Multi-token geometry notebook
 
-Created `multi_token.ipynb`. Extracts copy directions for 100 different B tokens at layer 9. Key design change: A varies across contexts (different random A per context, sampled from a pool of ~500 word tokens). This washes out the A-specific component so the direction captures only "copy B." Includes intervention validation on all 100 tokens, cosine similarity with W_U and W_E columns, PCA on the 100 directions, pairwise similarity matrix, and subspace overlap between the copy PCA and W_U PCA.
+Created `multi_token.ipynb`. Extracts copy directions for 100 different B tokens at layer 9. Key design change: A varies across contexts (different random A per context, sampled from a pool of ~500 word tokens). This washes out the A-specific component so the direction captures only "copy B."
+
+Token pool: B tokens sampled randomly from all qualifying word tokens in the vocab (leading space, lowercase alpha, 3–8 chars), not biased toward common/low-ID tokens. This gives a mix of common and rare tokens.
+
+Key results:
+
+**Intervention validation (section 3):**
+- Works on 89/100 tokens at rank ≤10. 82/100 reach rank ≤5. 37/100 reach rank 1.
+- Mean Δlogit: +9.86 (std 1.65). Higher than the common-token-only run (+8.86) because rare tokens have lower baselines to push against.
+- Mean multiplier: 16,130x (median 6,004x). Huge variance driven by baseline P(B) — rare tokens get enormous multipliers.
+- One clear outlier: "quickShip" (Δlogit +2.95, rank 30260) — a non-word fragment the model can't copy reliably. Top performers are rare tokens ("iu" +13.95, "FILE" +13.55, "IPP" +13.02).
+
+**Geometry (sections 4–7):**
+- **cos(copy_dir, W_U[:, B])**: mean 0.35, range 0.27–0.43. Moderate but not high — the copy direction is NOT just the unembedding column. There's substantial additional structure.
+- **cos(copy_dir, W_E[B, :])**: mean 0.23, lower than W_U. Embedding is less aligned than unembedding.
+- **Correlation with effectiveness**: cos(W_E) correlates with Δlogit (r=0.44) more than cos(W_U) (r=0.13). Surprising — embedding similarity predicts intervention success better than unembedding similarity.
+- **PCA**: no sharp elbow. 15 PCs for 50% variance, 56 PCs for 90%. The copy directions occupy a moderately high-dimensional subspace — not rank-1 (no single "copy gate") but not fully independent either.
+- **Pairwise cosine similarity**: mean 0.37, range 0.08–0.72. Most similar pairs are semantically related (" making"×" make" 0.72, " better"×" more" 0.67, " mil"×" million" 0.64). There's meaningful shared structure, but also substantial token-specific variation.
+- **Subspace overlap with W_U**: low. At k=50 PCs, overlap is only 0.16 (chance is 0.0013). The copy subspace is distinct from the W_U subspace — the model is NOT just writing unembedding vectors into the residual stream. The copy mechanism operates in a different representational space that gets projected to token predictions downstream.
